@@ -44,13 +44,6 @@ Requires: kf6-breeze-icons
 %description
 Wayland session manager for the LXQt desktop.
 
-%prep
-%if 0%{?git:1}
-%autosetup -p1 -n %{name}-%{git}
-%else
-%autosetup -p1
-%endif
-
 %files
 %{_bindir}/lxqt-qdbus
 %{_bindir}/startlxqtwayland
