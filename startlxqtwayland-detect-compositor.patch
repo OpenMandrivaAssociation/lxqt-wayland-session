@@ -1,0 +1,70 @@
+--- lxqt-wayland-session-0.4.1/startlxqtwayland.in	2026-05-29 12:34:35.000000000 +0200
++++ lxqt-wayland-session-0.4.1/startlxqtwayland.in	2026-07-28 01:04:19.808591666 +0200
+@@ -86,19 +86,56 @@ export XDG_CURRENT_DESKTOP="LXQt:$COMPOS
+ valid_layouts=$(grep -A98 '! layout' /usr/share/X11/xkb/rules/base.lst | awk '{print $1}' | grep -v '!')
+ trylayout=$(echo $LANG | cut -c 1,2)
+ 
+-if  [ -z "$COMPOSITOR" ]; then
+-    echo "No compositor configured yet in Session Settings, trying labwc..."
+-    COMPOSITOR=labwc
+-    export XDG_CURRENT_DESKTOP="LXQt:wlroots"
+-
+-    # enable cursor on VM (systemd only)
+-    if type systemd-detect-virt > /dev/null 2>&1 && systemd-detect-virt --quiet; then
+-        export WLR_NO_HARDWARE_CURSORS=1
+-        echo "Running on virtualized hardware"
++# Return 0 if $1 is available on PATH (incl. known wrapper binaries)
++compositor_available()
++{
++    case "$1" in
++        kwin_wayland)
++            command -v kwin_wayland >/dev/null 2>&1 \
++                || command -v kwin_wayland_wrapper >/dev/null 2>&1
++            ;;
++        Hyprland)
++            command -v start-hyprland >/dev/null 2>&1 \
++                || command -v Hyprland >/dev/null 2>&1
++            ;;
++        *)
++            command -v "$1" >/dev/null 2>&1
++            ;;
++    esac
++}
++
++if [ -z "$COMPOSITOR" ]; then
++    # Prefer labwc (default firstrun flow), then other supported compositors
++    for candidate in labwc wayfire kwin_wayland niri sway Hyprland river; do
++        if compositor_available "$candidate"; then
++            COMPOSITOR="$candidate"
++            break
++        fi
++    done
++
++    if [ -z "$COMPOSITOR" ]; then
++        echo "startlxqtwayland: no supported Wayland compositor found in PATH" >&2
++        echo "startlxqtwayland: install one of: labwc, wayfire, kwin_wayland, niri, sway, Hyprland, river" >&2
++        exit 1
++    fi
++
++    echo "No compositor configured yet in Session Settings, trying $COMPOSITOR..."
++
++    # labwc has a dedicated first-run config that opens Session Settings
++    if [ "$COMPOSITOR" = "labwc" ]; then
++        export XDG_CURRENT_DESKTOP="LXQt:wlroots"
++
++        # enable cursor on VM (systemd only)
++        if type systemd-detect-virt > /dev/null 2>&1 && systemd-detect-virt --quiet; then
++            export WLR_NO_HARDWARE_CURSORS=1
++            echo "Running on virtualized hardware"
++        fi
++        exec $COMPOSITOR -C "$share_dir"/lxqt/wayland/firstrun -S lxqt-config-session
+     fi
+-    exec $COMPOSITOR -C "$share_dir"/lxqt/wayland/firstrun -S lxqt-config-session
++    # Otherwise fall through and use the normal branch for the detected compositor
++fi
+ 
+-elif [ "$COMPOSITOR" = "labwc" ]; then
++if [ "$COMPOSITOR" = "labwc" ]; then
+     # Copy default configuration if not existing and set keyboard layout if different from us
+     if [ ! -d "$XDG_CONFIG_HOME/labwc" ]; then
+        cp -av "$share_dir"/lxqt/wayland/labwc "$XDG_CONFIG_HOME"/  # use default location here

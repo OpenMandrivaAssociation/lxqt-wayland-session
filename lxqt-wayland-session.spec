@@ -7,7 +7,7 @@ Version: 0.4.1
 Release: 1.%git.1
 Source0: %{name}-%{git}.tar.xz
 %else
-Release: 1
+Release: 2
 Source0: https://github.com/lxqt/lxqt-wayland-session/releases/download/%{version}/lxqt-wayland-session-%{version}.tar.xz
 %endif
 Summary: Session manager for the LXQt desktop
@@ -15,6 +15,8 @@ URL: https://lxqt-project.org/
 License: GPL
 Group: Graphical desktop/KDE
 BuildSystem: cmake
+%patchlist
+startlxqtwayland-detect-compositor.patch
 BuildRequires: cmake(KF6WindowSystem)
 BuildRequires: cmake(Qt6Widgets)
 BuildRequires: cmake(Qt6DBus)
