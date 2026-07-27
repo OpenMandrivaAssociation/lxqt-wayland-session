@@ -15,8 +15,6 @@ URL: https://lxqt-project.org/
 License: GPL
 Group: Graphical desktop/KDE
 BuildSystem: cmake
-%patchlist
-startlxqtwayland-detect-compositor.patch
 BuildRequires: cmake(KF6WindowSystem)
 BuildRequires: cmake(Qt6Widgets)
 BuildRequires: cmake(Qt6DBus)
@@ -42,6 +40,9 @@ Requires: dbus-tools
 Requires: sed
 Requires: plasma6-breeze
 Requires: kf6-breeze-icons
+
+%patchlist
+startlxqtwayland-detect-compositor.patch
 
 %description
 Wayland session manager for the LXQt desktop.
