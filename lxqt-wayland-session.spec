@@ -41,9 +41,6 @@ Requires: sed
 Requires: plasma6-breeze
 Requires: kf6-breeze-icons
 
-%patchlist
-startlxqtwayland-detect-compositor.patch
-
 %description
 Wayland session manager for the LXQt desktop.
 
