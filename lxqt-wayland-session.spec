@@ -55,3 +55,4 @@ Wayland session manager for the LXQt desktop.
 %{_datadir}/wayland-sessions/lxqt-wayland.desktop
 %{_mandir}/man1/lxqt-wayland-session.1*
 %{_mandir}/man1/startlxqtwayland.1*
+%{_mandir}/man1/lxqt-qdbus.1*
