@@ -2,12 +2,12 @@
 %undefine _debugsource_packages
 
 Name: lxqt-wayland-session
-Version: 0.4.1
+Version: 0.5.0
 %if 0%{?git:1}
 Release: 1.%git.1
 Source0: %{name}-%{git}.tar.xz
 %else
-Release: 2
+Release: 1
 Source0: https://github.com/lxqt/lxqt-wayland-session/releases/download/%{version}/lxqt-wayland-session-%{version}.tar.xz
 %endif
 Summary: Session manager for the LXQt desktop
